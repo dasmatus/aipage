@@ -101,6 +101,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * **bun:** bump the bun-minor-patch group across 1 directory with 6 updates ([13b7389](https://github.com/dasmatus/aipage/commit/13b738931a6a888498b9fadb13972fd340b8fde1))
 * **cargo:** bump the cargo-minor-patch group across 1 directory with 3 updates ([7e50ce9](https://github.com/dasmatus/aipage/commit/7e50ce91dbb09e54c9e59b0fbe16860d02b078ad))
 * **bun:** bump the bun-minor-patch group across 1 directory with 7 updates ([#49](https://github.com/dasmatus/aipage/issues/49)) ([370756d](https://github.com/dasmatus/aipage/commit/370756df6e9ae1753c8947f96f1a41653d98e97f))
+* **cargo:** bump the cargo-minor-patch group across 1 directory with 4 updates ([#48](https://github.com/dasmatus/aipage/issues/48)) ([013223d](https://github.com/dasmatus/aipage/commit/013223d9697e474b9128ba94eb20e84196ab82ee))
+* **cargo:** bump resvg ([#43](https://github.com/dasmatus/aipage/issues/43)) ([537d76b](https://github.com/dasmatus/aipage/commit/537d76b2fde53968e63eb8fc273587b7aec4fd16))
 
 ### 🔧 Chores
 
