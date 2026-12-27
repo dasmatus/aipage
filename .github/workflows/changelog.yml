@@ -28,6 +28,7 @@ jobs:
   regenerate:
     name: Regenerate changelog
     runs-on: ubuntu-latest
+    container: ghcr.io/losos-project/common:latest
     if: github.actor != 'github-actions[bot]' && !contains(github.event.head_commit.message, '[skip ci]')
     steps:
       - uses: actions/checkout@v7
@@ -35,8 +36,6 @@ jobs:
           ref: main
           # git-cliff needs the whole history (and the release tags).
           fetch-depth: 0
-      - uses: DeterminateSystems/nix-installer-action@v23
-      - uses: DeterminateSystems/magic-nix-cache-action@v15
 
       - name: Regenerate book/src/changelog.md (in nix devShell)
         run: |
@@ -64,6 +63,9 @@ jobs:
           git pull --rebase origin main
           git push origin HEAD:main
           echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Install GitHub CLI
+        run: nix profile add nixpkgs#gh
 
       - name: Redeploy the documentation with the new changelog
         if: steps.commit.outputs.changed == 'true'

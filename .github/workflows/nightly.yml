@@ -32,6 +32,7 @@ jobs:
   check:
     name: Changed since last nightly?
     runs-on: ubuntu-latest
+    container: ghcr.io/losos-project/common:latest
     outputs:
       skip: ${{ steps.decide.outputs.skip }}
       previous-sha: ${{ steps.previous.outputs.sha }}
@@ -41,6 +42,9 @@ jobs:
       short-sha: ${{ steps.stamp.outputs.short_sha }}
     steps:
       - uses: actions/checkout@v7
+
+      - name: Install GitHub CLI and jq
+        run: nix profile add nixpkgs#gh nixpkgs#jq
 
       - name: Read the commit the previous nightly was built from
         id: previous
@@ -123,6 +127,7 @@ jobs:
   publish:
     name: Publish rolling prerelease
     runs-on: ubuntu-latest
+    container: ghcr.io/losos-project/common:latest
     needs: [check, build]
     if: needs.check.outputs.skip != 'true'
     steps:
@@ -143,6 +148,9 @@ jobs:
         uses: actions/download-artifact@v8
         with:
           name: ${{ needs.build.outputs.safari-artifact-name }}
+
+      - name: Install GitHub CLI and jq
+        run: nix profile add nixpkgs#gh nixpkgs#jq
 
       - name: Write release notes and nightly.json
         env:

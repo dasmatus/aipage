@@ -54,9 +54,8 @@ runs:
   using: composite
   steps:
     - name: Set up ORAS
-      uses: oras-project/setup-oras@v1
-      with:
-        version: 1.2.3
+      shell: bash
+      run: command -v oras >/dev/null 2>&1 || nix profile add nixpkgs#oras
 
     - name: Compute cache reference
       id: ref

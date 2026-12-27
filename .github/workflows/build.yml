@@ -85,6 +85,7 @@ jobs:
     # for the Chromium 141 MV2 install test cannot install deps for
     # ("Playwright does not support chromium on ubuntu26.04-x64").
     runs-on: ubuntu-24.04
+    container: ghcr.io/losos-project/common:latest
     outputs:
       firefox-signed: ${{ steps.sign-firefox.outputs.signed }}
     env:
@@ -93,11 +94,12 @@ jobs:
       CARGO_INCREMENTAL: "0"
     steps:
       - uses: actions/checkout@v7
-      - uses: DeterminateSystems/nix-installer-action@v23
-      - uses: DeterminateSystems/magic-nix-cache-action@v15
 
       # cargo registry + target/ (release wasm, xtask) as an OCI artifact on
       # ghcr.io; see .github/actions/ghcr-cache/action.yml.
+      - name: Install jq
+        run: nix profile add nixpkgs#jq
+
       - name: Restore cargo cache (GHCR)
         uses: ./.github/actions/ghcr-cache
         with:
