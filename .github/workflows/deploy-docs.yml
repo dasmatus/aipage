@@ -38,10 +38,9 @@ jobs:
   deploy:
     name: Build the book & deploy to Vercel
     runs-on: ubuntu-latest
+    container: ghcr.io/losos-project/common:latest
     steps:
       - uses: actions/checkout@v7
-      - uses: DeterminateSystems/nix-installer-action@v23
-      - uses: DeterminateSystems/magic-nix-cache-action@v15
 
       - name: Build book/book (in nix devShell)
         run: |
