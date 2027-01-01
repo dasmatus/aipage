@@ -37,6 +37,14 @@ jobs:
           # git-cliff needs the whole history (and the release tags).
           fetch-depth: 0
 
+      # GitHub mounts HOME from the host, owned by the runner user. Nix then
+      # falls back to the passwd home, and a build that creates
+      # /homeless-shelter fails the next unsandboxed build.
+      - name: Use a home the container user owns
+        run: |
+          echo "HOME=/root" >> "$GITHUB_ENV"
+          rm -rf /homeless-shelter
+
       - name: Regenerate book/src/changelog.md (in nix devShell)
         run: |
           nix develop --accept-flake-config -c bash -c '

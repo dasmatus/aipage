@@ -42,6 +42,14 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      # GitHub mounts HOME from the host, owned by the runner user. Nix then
+      # falls back to the passwd home, and a build that creates
+      # /homeless-shelter fails the next unsandboxed build.
+      - name: Use a home the container user owns
+        run: |
+          echo "HOME=/root" >> "$GITHUB_ENV"
+          rm -rf /homeless-shelter
+
       - name: Build book/book (in nix devShell)
         run: |
           nix develop --accept-flake-config -c bash -c '

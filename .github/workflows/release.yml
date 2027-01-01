@@ -38,6 +38,14 @@ jobs:
           # git-cliff needs the history and the previous release tag.
           fetch-depth: 0
 
+      # GitHub mounts HOME from the host, owned by the runner user. Nix then
+      # falls back to the passwd home, and a build that creates
+      # /homeless-shelter fails the next unsandboxed build.
+      - name: Use a home the container user owns
+        run: |
+          echo "HOME=/root" >> "$GITHUB_ENV"
+          rm -rf /homeless-shelter
+
       - uses: actions/download-artifact@v8
         with:
           name: ${{ needs.build.outputs.artifact-name }}
