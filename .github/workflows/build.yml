@@ -95,6 +95,14 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      # GitHub mounts HOME from the host, owned by the runner user. Nix then
+      # falls back to the passwd home, and a build that creates
+      # /homeless-shelter fails the next unsandboxed build.
+      - name: Use a home the container user owns
+        run: |
+          echo "HOME=/root" >> "$GITHUB_ENV"
+          rm -rf /homeless-shelter
+
       # cargo registry + target/ (release wasm, xtask) as an OCI artifact on
       # ghcr.io; see .github/actions/ghcr-cache/action.yml.
       - name: Install jq
