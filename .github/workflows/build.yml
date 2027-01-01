@@ -119,8 +119,8 @@ jobs:
 
       # cargo registry + target/ (release wasm, xtask) as an OCI artifact on
       # ghcr.io; see .github/actions/ghcr-cache/action.yml.
-      - name: Install jq
-        run: nix profile add nixpkgs#jq
+      - name: Install jq, zip and unzip
+        run: nix profile add nixpkgs#jq nixpkgs#zip nixpkgs#unzip
 
       - name: Restore cargo cache (GHCR)
         uses: ./.github/actions/ghcr-cache
