@@ -88,8 +88,9 @@ jobs:
     # Pinned: ubuntu-latest moved to 26.04, which the Playwright 1.56.1 used
     # for the Chromium 141 MV2 install test cannot install deps for
     # ("Playwright does not support chromium on ubuntu26.04-x64").
+    # On the bare runner: the install tests run Playwright's
+    # install --with-deps, which needs apt-get, and unpack Brave's .deb.
     runs-on: ubuntu-24.04
-    container: ghcr.io/losos-project/common:latest
     outputs:
       firefox-signed: ${{ steps.sign-firefox.outputs.signed }}
     env:
@@ -99,28 +100,11 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      # The image builds as root with the sandbox off, and an unsandboxed
-      # build that writes /homeless-shelter makes the next one fail. Give Nix
-      # the nixbld build users and turn the sandbox on: where the container
-      # has no namespaces the sandbox falls back, but the build users still
-      # keep builds from leaving /homeless-shelter behind.
-      - name: Build as the nixbld users
-        run: |
-          cp --remove-destination "$(readlink -f /etc/passwd)" /etc/passwd
-          chmod 644 /etc/passwd
-          users=$(seq -s, -f 'nixbld%g' 1 8)
-          echo "nixbld:x:30000:$users" >> /etc/group
-          for i in $(seq 1 8); do
-            echo "nixbld$i:x:$((30000 + i)):30000:Nix build user $i:/var/empty:/bin/false" >> /etc/passwd
-          done
-          sed -i 's/^sandbox = false$/sandbox = true/; s/^build-users-group =$/build-users-group = nixbld/' /etc/nix/nix.conf
-          grep -E '^(sandbox|build-users-group) =' /etc/nix/nix.conf
-          rm -rf /homeless-shelter
+      - uses: DeterminateSystems/nix-installer-action@v23
+      - uses: DeterminateSystems/magic-nix-cache-action@v15
 
       # cargo registry + target/ (release wasm, xtask) as an OCI artifact on
       # ghcr.io; see .github/actions/ghcr-cache/action.yml.
-      - name: Install jq, zip and unzip
-        run: nix profile add nixpkgs#jq nixpkgs#zip nixpkgs#unzip
 
       - name: Restore cargo cache (GHCR)
         uses: ./.github/actions/ghcr-cache
