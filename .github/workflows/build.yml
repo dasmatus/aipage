@@ -78,14 +78,19 @@ on:
 # build cache); release.yml and nightly.yml grant `packages: read` (restore
 # only; the cache action never writes outside push-to-main / PR events).
 
+defaults:
+  run:
+    shell: env -u LD_LIBRARY_PATH bash -e {0}
+
 jobs:
   build:
     name: Build & package
     # Pinned: ubuntu-latest moved to 26.04, which the Playwright 1.56.1 used
     # for the Chromium 141 MV2 install test cannot install deps for
     # ("Playwright does not support chromium on ubuntu26.04-x64").
+    # On the bare runner: the install tests run Playwright's
+    # install --with-deps, which needs apt-get, and unpack Brave's .deb.
     runs-on: ubuntu-24.04
-    container: ghcr.io/losos-project/common:latest
     outputs:
       firefox-signed: ${{ steps.sign-firefox.outputs.signed }}
     env:
@@ -95,18 +100,11 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      # GitHub mounts HOME from the host, owned by the runner user. Nix then
-      # falls back to the passwd home, and a build that creates
-      # /homeless-shelter fails the next unsandboxed build.
-      - name: Use a home the container user owns
-        run: |
-          echo "HOME=/root" >> "$GITHUB_ENV"
-          rm -rf /homeless-shelter
+      - uses: DeterminateSystems/nix-installer-action@v23
+      - uses: DeterminateSystems/magic-nix-cache-action@v15
 
       # cargo registry + target/ (release wasm, xtask) as an OCI artifact on
       # ghcr.io; see .github/actions/ghcr-cache/action.yml.
-      - name: Install jq
-        run: nix profile add nixpkgs#jq
 
       - name: Restore cargo cache (GHCR)
         uses: ./.github/actions/ghcr-cache
