@@ -28,6 +28,10 @@ concurrency:
   group: nightly
   cancel-in-progress: false
 
+defaults:
+  run:
+    shell: env -u LD_LIBRARY_PATH bash -e {0}
+
 jobs:
   check:
     name: Changed since last nightly?
@@ -43,12 +47,22 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      # GitHub mounts HOME from the host, owned by the runner user. Nix then
-      # falls back to the passwd home, and a build that creates
-      # /homeless-shelter fails the next unsandboxed build.
-      - name: Use a home the container user owns
+      # The image builds as root with the sandbox off, and an unsandboxed
+      # build that writes /homeless-shelter makes the next one fail. Give Nix
+      # the nixbld build users and turn the sandbox on: where the container
+      # has no namespaces the sandbox falls back, but the build users still
+      # keep builds from leaving /homeless-shelter behind.
+      - name: Build as the nixbld users
         run: |
-          echo "HOME=/root" >> "$GITHUB_ENV"
+          cp --remove-destination "$(readlink -f /etc/passwd)" /etc/passwd
+          chmod 644 /etc/passwd
+          users=$(seq -s, -f 'nixbld%g' 1 8)
+          echo "nixbld:x:30000:$users" >> /etc/group
+          for i in $(seq 1 8); do
+            echo "nixbld$i:x:$((30000 + i)):30000:Nix build user $i:/var/empty:/bin/false" >> /etc/passwd
+          done
+          sed -i 's/^sandbox = false$/sandbox = true/; s/^build-users-group =$/build-users-group = nixbld/' /etc/nix/nix.conf
+          grep -E '^(sandbox|build-users-group) =' /etc/nix/nix.conf
           rm -rf /homeless-shelter
 
       - name: Install GitHub CLI and jq
@@ -143,12 +157,22 @@ jobs:
         with:
           fetch-depth: 0
 
-      # GitHub mounts HOME from the host, owned by the runner user. Nix then
-      # falls back to the passwd home, and a build that creates
-      # /homeless-shelter fails the next unsandboxed build.
-      - name: Use a home the container user owns
+      # The image builds as root with the sandbox off, and an unsandboxed
+      # build that writes /homeless-shelter makes the next one fail. Give Nix
+      # the nixbld build users and turn the sandbox on: where the container
+      # has no namespaces the sandbox falls back, but the build users still
+      # keep builds from leaving /homeless-shelter behind.
+      - name: Build as the nixbld users
         run: |
-          echo "HOME=/root" >> "$GITHUB_ENV"
+          cp --remove-destination "$(readlink -f /etc/passwd)" /etc/passwd
+          chmod 644 /etc/passwd
+          users=$(seq -s, -f 'nixbld%g' 1 8)
+          echo "nixbld:x:30000:$users" >> /etc/group
+          for i in $(seq 1 8); do
+            echo "nixbld$i:x:$((30000 + i)):30000:Nix build user $i:/var/empty:/bin/false" >> /etc/passwd
+          done
+          sed -i 's/^sandbox = false$/sandbox = true/; s/^build-users-group =$/build-users-group = nixbld/' /etc/nix/nix.conf
+          grep -E '^(sandbox|build-users-group) =' /etc/nix/nix.conf
           rm -rf /homeless-shelter
 
       - uses: actions/download-artifact@v8
