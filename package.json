@@ -34,7 +34,7 @@
     },
     "devDependencies": {
         "@playwright/test": "^1.66.1",
-        "@types/bun": "^1.4.5",
+        "@types/bun": "^1.5.0",
         "autoprefixer": "^10.7.1",
         "postcss": "^8.5.35",
         "postcss-cli": "^12.0.0",
